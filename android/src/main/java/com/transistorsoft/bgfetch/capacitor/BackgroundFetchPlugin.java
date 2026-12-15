@@ -22,7 +22,11 @@ import java.lang.ref.WeakReference;
 public class BackgroundFetchPlugin extends Plugin {
     public static final String TAG = "BackgroundFetchPlugin";
 
-    private static final String EVENT_FETCH = "fetch";
+    // (WO-017) fetch and timeout reach the page as this window event (src/index.ts listens for it), never through
+    // notifyListeners: Capacitor answers a listener through addWebMessageListener's postMessage, which a page the
+    // WebView has frozen (a minute after the app leaves the screen) holds until the app is shown again.
+    // triggerWindowJSEvent runs evaluateJavascript, which runs in a frozen page.
+    private static final String WINDOW_EVENT_FETCH = "BackgroundFetch.fetch";
     private static final String HEADLESS_CLASSNAME = "BackgroundFetchHeadlessTask";
     private static final String FETCH_TASK_ID     = "capacitor-background-fetch";
 
@@ -73,16 +77,10 @@ public class BackgroundFetchPlugin extends Plugin {
 
         BackgroundFetch.Callback callback = new BackgroundFetch.Callback() {
             @Override public void onFetch(String taskId) {
-                JSObject event = new JSObject();
-                event.put("taskId", taskId);
-                event.put("timeout", false);
-                notifyListeners(EVENT_FETCH, event);
+                sendFetchEvent(taskId, false);
             }
             @Override public void onTimeout(String taskId) {
-                JSObject event = new JSObject();
-                event.put("taskId", taskId);
-                event.put("timeout", true);
-                notifyListeners(EVENT_FETCH, event);
+                sendFetchEvent(taskId, true);
             }
         };
         try {
@@ -193,6 +191,14 @@ public class BackgroundFetchPlugin extends Plugin {
             config.setPeriodic(options.getBoolean(BackgroundFetchConfig.FIELD_PERIODIC));
         }
         return config;
+    }
+
+    /** (WO-017) WINDOW_EVENT_FETCH, with the taskId and whether it is the timeout. */
+    private void sendFetchEvent(String taskId, boolean timeout) {
+        JSObject event = new JSObject();
+        event.put("taskId", taskId);
+        event.put("timeout", timeout);
+        getBridge().triggerWindowJSEvent(WINDOW_EVENT_FETCH, event.toString());
     }
 
     private String getHeadlessClassName() {
