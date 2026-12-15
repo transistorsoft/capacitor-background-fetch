@@ -1,4 +1,5 @@
 import {
+  Capacitor,
   registerPlugin,
   PluginListenerHandle,
   PluginResultError
@@ -12,6 +13,9 @@ import type {
 } from './definitions';
 
 const EVENT_FETCH:string = "fetch";
+// (WO-017) Android sends fetch and timeout as this window event, through evaluateJavascript (BackgroundFetchPlugin.java):
+// a page the WebView has frozen holds a Capacitor listener's events until the app is shown again.
+const WINDOW_EVENT_FETCH:string = "BackgroundFetch.fetch";
 const TAG:string         = "BackgroundFetch";
 
 const STATUS_RESTRICTED:BackgroundFetchStatus = 0;
@@ -27,6 +31,7 @@ const NETWORK_TYPE_CELLULAR:NetworkType     = 4;
 const NativeModule:any = registerPlugin('BackgroundFetch');
 
 let subscriber:PluginListenerHandle | null = null;
+let windowSubscriber:((event:any) => void) | null = null;
 
 /**
 * BackgroundFetch is a module to receive periodic callbacks (min every 15 min) while your app is running in the background or terminated.
@@ -191,14 +196,24 @@ export class BackgroundFetch {
       subscriber.remove();
       subscriber = null;
     }
+    if (windowSubscriber !== null) {
+      window.removeEventListener(WINDOW_EVENT_FETCH, windowSubscriber);
+      windowSubscriber = null;
+    }
 
-    subscriber = NativeModule.addListener(EVENT_FETCH, (event:any) => {
+    const onFetchEvent = (event:any) => {
       if (!event.timeout) {
         onEvent(event.taskId);
       } else {
         myOnTimeout(event.taskId);
       }
-    });
+    };
+    if (Capacitor.getPlatform() === 'android') {
+      windowSubscriber = onFetchEvent;   // (WO-017)
+      window.addEventListener(WINDOW_EVENT_FETCH, windowSubscriber);
+    } else {
+      subscriber = NativeModule.addListener(EVENT_FETCH, onFetchEvent);
+    }
 
     config = config || {};
 
