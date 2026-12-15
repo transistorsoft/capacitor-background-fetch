@@ -94,10 +94,15 @@ let subscriber:PluginListenerHandle | null = null;
 export class BackgroundFetch {
   /**
   * Background fetch updates are unavailable and the user cannot enable them again. For example, this status can occur when parental controls are in effect for the current user.
+  * iOS only: Android never answers it.
   */
   static get STATUS_RESTRICTED() { return STATUS_RESTRICTED; }
   /**
   * The user explicitly disabled background behavior for this app or for the whole system.
+  *
+  * On Android 9+, the user has restricted the app's background activity. From about a minute after the app leaves
+  * the foreground, Android then runs none of its fetch events or scheduled tasks, and it runs the ones it held as
+  * soon as the user lifts the restriction.
   */
   static get STATUS_DENIED() { return STATUS_DENIED; }
   /**
@@ -387,6 +392,10 @@ export class BackgroundFetch {
   * | `BackgroundFetch.STATUS_RESTRICTED`  | Background fetch updates are unavailable and the user cannot enable them again. For example, this status can occur when parental controls are in effect for the current user. |
   * | `BackgroundFetch.STATUS_DENIED`      | The user explicitly disabled background behavior for this app or for the whole system. |
   * | `BackgroundFetch.STATUS_AVAILABLE`   | Background fetch is available and enabled.      |
+  *
+  * On Android, `STATUS_DENIED` when the user has restricted the app's background activity (Android 9+), and
+  * `STATUS_AVAILABLE` otherwise: never `STATUS_RESTRICTED`.  Before tsbackgroundfetch 4.1.2, Android answered
+  * `STATUS_AVAILABLE` always.
   */
   static status():Promise<BackgroundFetchStatus> {
     return new Promise((resolve:Function, reject:Function) => {
