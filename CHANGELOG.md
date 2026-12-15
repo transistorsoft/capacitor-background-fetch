@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Unreleased
+* [Changed] [Android] `configure()` resolves the status `status()` answers: `BackgroundFetch.STATUS_DENIED` (1) when the user has restricted the app's background activity (Android 9+), else `STATUS_AVAILABLE` (2). It resolved `STATUS_AVAILABLE` always. It still schedules the fetch, and does not reject as on iOS: from about a minute after a restricted app leaves the foreground, Android holds its fetch events, and runs them once the user lifts the restriction. `status()` answers `STATUS_DENIED` from tsbackgroundfetch 4.1.2, which the plugin's `4.1.+` default picks up. (WO-015)
+
 ## [8.2.0] &mdash; 2026-11-17
 * [Changed] [Android] `stop()` with no argument now cancels every task the SDK holds in the app's running process, as documented: the fetch task and the tasks scheduled with `scheduleTask()`. Until now it stopped only the fetch task on Android, and scheduled tasks kept running. To stop one task, pass its `taskId`. After `stop()`, a task you schedule reaches no `configure()` callback if it fires before you call `configure()` again: that fire is lost, not deferred. (WO-013)
 * [iOS] Require TSBackgroundFetch 4.2 (iOS 15) or any later 4.x: `from: "4.2.0"` with Swift Package Manager (the Capacitor 8 default), `~> 4.2` with CocoaPods. Existing CocoaPods apps locked to TSBackgroundFetch 4.1.1 must run `pod update TSBackgroundFetch`. (WO-001)

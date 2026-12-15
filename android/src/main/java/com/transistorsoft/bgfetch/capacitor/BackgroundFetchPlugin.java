@@ -91,7 +91,9 @@ public class BackgroundFetchPlugin extends Plugin {
                     .setIsFetchTask(true)
                     .build(), callback);
             JSObject result = new JSObject();
-            result.put("status", BackgroundFetch.STATUS_AVAILABLE);
+            // (WO-015) The SDK's status, as start() and status() answer: STATUS_DENIED when the user has restricted
+            // the app's background activity.  The fetch task is scheduled either way.
+            result.put("status", adapter.status());
             call.resolve(result);
         } catch (JSONException e) {
             e.printStackTrace();
