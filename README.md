@@ -76,7 +76,7 @@ With `useLegacyBridge` set, your fetch and timeout callbacks run in a frozen pag
 - network responses (`fetch()`, `XMLHttpRequest`);
 - the promises that wait on either.
 
-So a callback that awaits a network request or a timer before it calls `finish(taskId)` does not finish while your app is in the background. Its task stays open: JobScheduler holds a wake lock for it, and counts a task left open 10 minutes or more against your app as a timed-out job.
+So a callback that awaits a network request or a timer before it calls `finish(taskId)` does not finish while your app is in the background. From tsbackgroundfetch 4.1.2, if the task is still open 5 seconds after its timeout, the SDK finishes it and logs a warning in Logcat (tag `TSBackgroundFetch`). Before 4.1.2 the task stayed open: JobScheduler held a wake lock for it, and counted a task left open 10 minutes or more against your app as a timed-out job.
 
 The timeout still comes, 60 seconds after the event. Call `finish(taskId)` in your timeout callback synchronously, before any `await`:
 
