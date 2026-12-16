@@ -268,7 +268,7 @@ export class BackgroundFetch {
     return new Promise((resolve, reject) => {
       if (typeof(config.delay) !== 'number') {
         const delay = parseInt(config.delay, 10);
-        if (delay === NaN) {
+        if (Number.isNaN(delay)) {
           reject('[BackgroundFetch] TaskConfig.delay must be a number: ' + config.delay);
           return;
         }
