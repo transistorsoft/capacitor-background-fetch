@@ -54,6 +54,12 @@ source 'https://cdn.cocoapods.org/'
 
 CocoaPods trunk has accepted no new versions since December 2, 2026, so TSBackgroundFetch versions after 4.2.1 are published to Transistor Software's own specs repo. Without the first line, CocoaPods stays on TSBackgroundFetch 4.2.1, with no error or warning. Keep the second line too: once a Podfile names a source, CocoaPods stops adding trunk by itself. Transistor Software's background-geolocation setup adds the same two lines: a Podfile that has them already needs nothing more. In an existing app, run `pod update TSBackgroundFetch` once, in `ios/App`, to take the latest version: `pod install` keeps the one in `Podfile.lock`.
 
+### iOS: one package manager
+
+Get TSBackgroundFetch from one package manager only: Swift Package Manager or CocoaPods, never both in one app. An app that gets it from both carries two copies, which can crash it at launch.
+
+`@transistorsoft/capacitor-background-geolocation` gets TSBackgroundFetch too: use its 9.8.0 or later. Like this plugin, it supports both Swift Package Manager and CocoaPods, so your iOS project installs the two plugins the same way. Its earlier versions require TSBackgroundFetch 4.1 or earlier, which this plugin no longer accepts.
+
 <!-- (WO-017) Measured on WebView 153: the page froze 60 s after it was hidden, and Capacitor 8's addWebMessageListener events waited for the resume. -->
 ## Android: the frozen page
 
